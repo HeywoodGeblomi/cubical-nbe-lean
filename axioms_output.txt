@@ -1,0 +1,14 @@
+'Cubical.check' does not depend on any axioms
+'Cubical.infer' does not depend on any axioms
+'Cubical.checkTy' does not depend on any axioms
+'Cubical.conv' does not depend on any axioms
+'Cubical.convTy' does not depend on any axioms
+'Cubical.quote' does not depend on any axioms
+'Cubical.eval' does not depend on any axioms
+'Cubical.act' does not depend on any axioms
+'Cubical.evalTransp' does not depend on any axioms
+'Cubical.evalHComp' does not depend on any axioms
+'Cubical.transpGlue' does not depend on any axioms
+'Cubical.Dim.eqv' depends on axioms: [propext]
+'Cubical.forallDim' does not depend on any axioms
+'Cubical.forallDimCNF' does not depend on any axioms
