@@ -69,6 +69,7 @@ keeps two empty hcomp nodes: `hcomp Q.1 [] (hcomp Q.1 [] (transp (_. Q.1) ⊥ (f
   (`ua`, line constant in `i`, and a line whose face depends on `i` and on a free `j`), not exhaustively.
 * `boolElim` does not push through stuck `Bool` hcomps. No regularity.
 * Termination of `eval`/`conv`/`check` is not proved (see above).
+* Substitution edge case: if a Glue line's face becomes ⊥ for all `i` under a dimension substitution (e.g. the line `i ↦ Glue A [(j=0) ↦ (T, e)]` under `j ↦ 1`), transporting first yields `hcomp A [] (transp (i. A) ψ a0)` once `glue []` reduces, whereas substituting first yields `transp (i. A) ψ a0`. The two differ by an unreduced empty `hcomp A [] (…)`; this is expected, because the empty-hcomp rule is deliberately omitted (see above).
 
 ### Accepted deviations from the spec
 
