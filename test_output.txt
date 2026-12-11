@@ -137,4 +137,75 @@
        interior (j free): (hcomp U0 [(i0=0) ↦ i1. Bool, (i0=1) ↦ i1. (Glue Bool [(i1=0) ↦ (Bool, ((λ x0. (boolElim (x1. Bool) false true x0)), (λ x0. (((boolElim (x1. Bool) false true x0), (<i2> ((boolElim (x1. (PathP (i3. Bool) (boolElim (x2. Bool) false true (boolElim (x2. Bool) false true x1)) x1)) (<i3> true) (<i3> false) x0) @ i2))), (λ x1. (<i2> ((hcomp Bool [(i2=1) ↦ i3. (hcomp Bool [(i3=1) ↦ i4. ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) x1.1) @ i4), (i3=0) ↦ i4. (boolElim (x2. Bool) false true x0)] (boolElim (x2. Bool) false true (x1.2 @ ~i3))), (i2=0) ↦ i3. (hcomp Bool [(i3=1) ↦ i4. ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) (boolElim (x2. Bool) false true x0)) @ i4), (i3=0) ↦ i4. (boolElim (x2. Bool) false true x0)] (boolElim (x2. Bool) false true ((boolElim (x2. (PathP (i4. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i4> true) (<i4> false) x0) @ ~i3)))] (boolElim (x2. Bool) false true x0)), (<i3> (hcomp Bool [(i2=1) ↦ i4. ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) (x1.2 @ i3)) @ i4), (i2=0) ↦ i4. ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) x0) @ i3)) @ i4), (i3=0) ↦ i4. ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) (boolElim (x2. Bool) false true (hcomp Bool [(i2=1) ↦ i5. (hcomp Bool [(i5=1) ↦ i6. ((boolElim (x2. (PathP (i7. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i7> true) (<i7> false) x1.1) @ i6), (i5=0) ↦ i6. (boolElim (x2. Bool) false true x0)] (boolElim (x2. Bool) false true (x1.2 @ ~i5))), (i2=0) ↦ i5. (hcomp Bool [(i5=1) ↦ i6. ((boolElim (x2. (PathP (i7. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i7> true) (<i7> false) (boolElim (x2. Bool) false true x0)) @ i6), (i5=0) ↦ i6. (boolElim (x2. Bool) false true x0)] (boolElim (x2. Bool) false true ((boolElim (x2. (PathP (i6. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i6> true) (<i6> false) x0) @ ~i5)))] (boolElim (x2. Bool) false true x0)))) @ i4), (i3=1) ↦ i4. ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) x0) @ i4)] (boolElim (x2. Bool) false true (hcomp Bool [(i2=1) ↦ i4. (hcomp Bool [(i3=0) ↦ i5. ((boolElim (x2. (PathP (i6. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i6> true) (<i6> false) x1.1) @ (~i4 ∧ i5)), (i3=1) ↦ i5. (boolElim (x2. Bool) false true x0), (i4=1) ↦ i5. (boolElim (x2. Bool) false true (x1.2 @ i3))] (boolElim (x2. Bool) false true (x1.2 @ i3))), (i2=0) ↦ i4. (hcomp Bool [(i3=0) ↦ i5. ((boolElim (x2. (PathP (i6. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i6> true) (<i6> false) (boolElim (x2. Bool) false true x0)) @ (~i4 ∧ i5)), (i3=1) ↦ i5. (boolElim (x2. Bool) false true x0), (i4=1) ↦ i5. (boolElim (x2. Bool) false true ((boolElim (x2. (PathP (i6. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i6> true) (<i6> false) x0) @ i3))] (boolElim (x2. Bool) false true ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) x0) @ i3))), (i3=0) ↦ i4. ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) (hcomp Bool [(i2=1) ↦ i5. (hcomp Bool [(i5=1) ↦ i6. ((boolElim (x2. (PathP (i7. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i7> true) (<i7> false) x1.1) @ i6), (i5=0) ↦ i6. (boolElim (x2. Bool) false true x0)] (boolElim (x2. Bool) false true (x1.2 @ ~i5))), (i2=0) ↦ i5. (hcomp Bool [(i5=1) ↦ i6. ((boolElim (x2. (PathP (i7. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i7> true) (<i7> false) (boolElim (x2. Bool) false true x0)) @ i6), (i5=0) ↦ i6. (boolElim (x2. Bool) false true x0)] (boolElim (x2. Bool) false true ((boolElim (x2. (PathP (i6. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i6> true) (<i6> false) x0) @ ~i5)))] (boolElim (x2. Bool) false true x0))) @ ~i4), (i3=1) ↦ i4. (boolElim (x2. Bool) false true x0)] (hcomp Bool [(i2=1) ↦ i4. (hcomp Bool [(i3=0)∧(i4=1) ↦ i5. ((boolElim (x2. (PathP (i6. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i6> true) (<i6> false) x1.1) @ i5), (i3=1) ↦ i5. (boolElim (x2. Bool) false true x0), (i4=0) ↦ i5. (boolElim (x2. Bool) false true x0)] (boolElim (x2. Bool) false true (x1.2 @ ~(~i3 ∧ i4)))), (i2=0) ↦ i4. (hcomp Bool [(i3=0)∧(i4=1) ↦ i5. ((boolElim (x2. (PathP (i6. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i6> true) (<i6> false) (boolElim (x2. Bool) false true x0)) @ i5), (i3=1) ↦ i5. (boolElim (x2. Bool) false true x0), (i4=0) ↦ i5. (boolElim (x2. Bool) false true x0)] (boolElim (x2. Bool) false true ((boolElim (x2. (PathP (i5. Bool) (boolElim (x3. Bool) false true (boolElim (x3. Bool) false true x2)) x2)) (<i5> true) (<i5> false) x0) @ ~(~i3 ∧ i4)))), (i3=1) ↦ i4. (boolElim (x2. Bool) false true x0)] (boolElim (x2. Bool) false true x0))))))))))))), (i1=1) ↦ (Bool, ((λ x0. x0), (λ x0. ((x0, (<i2> x0)), (λ x1. (<i2> ((x1.2 @ ~i2), (<i3> (x1.2 @ (~i2 ∨ i3))))))))))])] Bool)
 [PASS] [known limitation] transp along an hcompU line stays a stuck Neu.transp
 
-SUMMARY: 78 passed, 0 failed
+=== Layer 5: Shulman, Idempotents in intensional type theory (arXiv:1507.03634) ===
+[scope] OUT OF SCOPE for this kernel (Table A of shulman-agda: needs ℕ, ⊎ or HITs; none exist here): Lemma 5.2 / Thm 5.3 (sequential limit, ℕ), Lemma 4.3 (C ≃ C + C), Thm 4.6 (BAut(C): ℕ, ⊎, ‖·‖₁), Cor 4.7 (a metatheorem). Not tested, not claimed.
+[PASS] absurd: p : Path Bool tt ff gives every A : U0 (transport along a Bool → U1 family)
+[PASS] Hedberg: (X : U0) → collapsible c → constant c → isSet X
+[PASS] collapsible endofunctions on paths of Bool (cBool, boolElim; absurd on tt ≠ ff)
+[PASS] cBool is constant (4 boolElim cases)
+[PASS] isSet Bool
+[PASS] isSet (Bool × Bool)
+[PASS] (neg) Hedberg with c := identity on paths and constancy := <_> p is rejected
+       rejected: path endpoint @1 mismatch: got (<i0> (x3 @ i0)), expected (<i0> (x4 @ i0))
+[PASS] (neg) isSet (Bool × Bool) proof checked as isSet Bool is rejected
+       rejected: type mismatch for ((λ x0. (λ x1. (λ x2. (λ x3. (<i0> (<i1> (((((((((((((λ x4. (λ x5. (λ x6. (λ x7. (λ x8. (λ x9. (λ x10. ((<i2> (<i3> (hcomp x4 [(i2=0) ↦ i4. ((((x5 x7) (x9 @ i3)) (<i5> (x9 @ (i3 ∧ i5)))) @ i4), (i2=1) ↦ i4. ((((x5 x7) (x10 …
+
+=== Thm 3.7: an idempotent on a set splits through Σ x. f x = x (instance: snap on Bool × Bool) ===
+[PASS] thm37 : (X : U0) → isSet X → (f : X → X) → (f (f x) = f x) → Splitting f
+[PASS] snap (w, b) = (w, tt) : Bool × Bool → Bool × Bool
+[PASS] idempotence witness: snapIdem : (x : Bool × Bool) → Path (snap (snap x)) (snap x)
+[PASS] splitting: thm37 (Bool × Bool) isSet snap snapIdem : Splitting snap
+[PASS] H : (a : Fix snap) → Path Fix (r (s a)) a   (r ∘ s ∼ id, propositional, free a)
+[PASS] K : (x : Bool × Bool) → Path (s (r x)) (snap x)   (s ∘ r ∼ f)
+[PASS] canonical fixed point ((tt,tt), <_> (tt,tt)) : Fix snap
+[PASS] r (s a) normalizes to a (definitionally) for a = ((tt,tt), refl)
+       normal form: ((true, true), (<i0> (true, true)))
+[PASS] H a : Path Fix (r (s a)) a typechecks at a = ((tt,tt), refl)
+[PASS] canonical fixed point ((ff,tt), <_> (ff,tt)) : Fix snap
+[PASS] r (s a) normalizes to a (definitionally) for a = ((ff,tt), refl)
+       normal form: ((false, true), (<i0> (false, true)))
+[PASS] H a : Path Fix (r (s a)) a typechecks at a = ((ff,tt), refl)
+[PASS] s (r (tt,tt)) ≡ snap (tt,tt) (closed, normalizing)
+       normal form: (true, true)
+[PASS] r (tt,tt) ≡ canonical fixed point over tt
+[PASS] snap is idempotent on (tt,tt): snap (snap x) ≡ snap x
+[PASS] s (r (tt,ff)) ≡ snap (tt,ff) (closed, normalizing)
+       normal form: (true, true)
+[PASS] r (tt,ff) ≡ canonical fixed point over tt
+[PASS] snap is idempotent on (tt,ff): snap (snap x) ≡ snap x
+[PASS] s (r (ff,tt)) ≡ snap (ff,tt) (closed, normalizing)
+       normal form: (false, true)
+[PASS] r (ff,tt) ≡ canonical fixed point over ff
+[PASS] snap is idempotent on (ff,tt): snap (snap x) ≡ snap x
+[PASS] s (r (ff,ff)) ≡ snap (ff,ff) (closed, normalizing)
+       normal form: (false, true)
+[PASS] r (ff,ff) ≡ canonical fixed point over ff
+[PASS] snap is idempotent on (ff,ff): snap (snap x) ≡ snap x
+[PASS] (neg) wrong K: claims s (r x) = x (the retraction would return the point, snap is not the identity)
+       rejected: path endpoint @0 mismatch: got (x0.1, x0.2), expected (x0.1, true)
+[PASS] (neg) wrong r: constant retraction r x = ((tt,tt), refl) with K := <_> snap x is rejected (H of the good splitting does not fit it)
+       rejected: type mismatch for ((((((λ x0. (λ x1. (λ x2. (λ x3. (((Σ (x4 : x0) × (PathP (i0. x0) (x2 x4) x4)), ((λ x4. x4.1), ((λ x4. ((x2 x4), (x3 x4))), ((λ x4. (<i0> ((x4.2 @ i0), (((<i1> (hcomp (PathP (i2. x0) (x2 (x4.2 @ i1)) (x4.2 @ i1)) [(i1=0) ↦ …
+[PASS] (neg) wrong H: H a := <_> a (r ∘ s ∼ id holds only propositionally, not definitionally)
+       rejected: path endpoint @0 mismatch: got ((x0.1.1, x0.1.2), (<i0> ((x0.2 @ i0).1, (x0.2 @ i0).2))), expected ((x0.1.1, true), (<i0> (x0.1.1, true)))
+[PASS] (neg) f = flip first bit is not idempotent: I x := <_> flip x is rejected
+       rejected: path endpoint @0 mismatch: got ((boolElim (x1. Bool) false true x0.1), x0.2), expected ((boolElim (x1. Bool) false true (boolElim (x1. Bool) false true x0.1)), x0.2)
+[PASS] (neg) thm37 applied to isSet Bool instead of isSet (Bool × Bool) is rejected
+       rejected: type mismatch for ((((((λ x0. (λ x1. (λ x2. (λ x3. (λ x4. (λ x5. (λ x6. ((<i0> (<i1> (hcomp x0 [(i0=0) ↦ i2. ((((x1 x3) (x5 @ i1)) (<i3> (x5 @ (i1 ∧ i3)))) @ i2), (i0=1) ↦ i2. ((((x1 x3) (x6 @ i1)) (<i3> (x6 @ (i1 ∧ i3)))) @ i2), (i1=0) ↦ i …
+
+=== Example 4.1: f x = Bool on U0 with I x = ua not (no coherence J), yet f splits ===
+[PASS] f := λ_. Bool : U0 → U0
+[PASS] I x := ua not : Path U0 (f (f x)) (f x)   (pre-idempotence witness)
+[PASS] I' x := refl : the coherent pre-idempotence witness
+[PASS] ap_f (I x) ≡ refl (cong of the constant f collapses the path)
+[PASS] (neg) I (f x) = ua not is not ≡ refl, so ap_f (I x) ≢ I (f x) definitionally
+[PASS] transport along ap_f (I x) = refl fixes tt
+[PASS] transport along I (f x) = ua not sends tt to ff (so a J : ap_f (I x) = I (f x) would give tt = ff)
+[PASS] J for the coherent witness: (x : U0) → Path (ap_f (I' x)) (I' (f x)) := λ_. <_><_> Bool
+[PASS] (neg) the same J for I x = ua not is rejected (ap_f (I x) = refl ≠ ua not)
+       rejected: path endpoint @1 mismatch: got (<i0> Bool), expected (<i0> (Glue Bool [(i0=0) ↦ (Bool, ((λ x1. (boolElim (x2. Bool) false true x1)), (λ x1. (((boolElim (x2. Bool) false true x1), (<i1> ((boolElim (x2. (PathP (i2. Bool) (boolElim (x3. Bool)  …
+[PASS] f still splits, through the contractible Σ b. Path Bool tt b: s _ = Bool, r _ = (tt, refl)
+[PASS] (neg) wrong splitting of f: s _ := Σ b. Path Bool tt b with K := <_> Bool is rejected
+       rejected: path endpoint @0 mismatch: got Bool, expected (Σ (x1 : Bool) × (PathP (i0. Bool) true x1))
+[scope] Thm 3.7 does not apply to Example 4.1: U0 is not a set (ua not is a non-trivial loop on Bool), which is why I has no J.
+
+SUMMARY: 126 passed, 0 failed
