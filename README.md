@@ -83,6 +83,36 @@ keeps two empty hcomp nodes: `hcomp Q.1 [] (hcomp Q.1 [] (transp (_. Q.1) ⊥ (f
 6. **`Bool`** is a primitive type (needed for the `notEquiv` / `ua not` tests), and systems are split per DNF conjunct.
 7. An extra Glue check that overlapping faces agree.
 
+## Layer 5: dictionary-witnessed sections (branch `witnessed-section`)
+
+`Cubical/Layer5.lean` adds definitions only (no new primitive):
+
+* Encodings: `⊤ := Path Bool tt tt`, `⊥ := Path Bool tt ff` (ex falso by transport along
+  `i. if e@i then ⊤ else C`), `Sense := Bool × Bool` (spelling, sense tag),
+  `Spelling := Bool`, `f = fst`, `Fib f w := Σ (s : Sense), Path Spelling (f s) w`.
+* Dictionary `B : Spelling → Sense → Sense → U0` (links as data): cheddar cheese⇄village,
+  panama hat→country only.
+* `WSec f B w := Σ (z : Fib f w) (z0 : Fib f w), B w (fst z0) (fst z)`;
+  `Linked σ := Π z, B w (fst z) (fst (σ z))`;
+  `BothWays := Σ (e : Equiv Fib Fib) (τ : Fib → Fib), Linked (fst e) × Linked τ × (τ∘σ ~ id)`;
+  `BackedRetr` (link-or-stay idempotent).
+* Cheddar: `Fib cheddar ≃ Bool` (hcomp-free); switch = `notEquiv` transported along
+  `ua (Fib ≃ Bool)`; `BothWays` certificate; `cheddarPath = ua switch`; transport sends
+  cheese ↦ village by NbE; theorem `cheddarPath ≢ refl`.
+* Panama: backed retraction onto country; theorems `¬ Linked σ` for every σ,
+  `¬ BothWays`, `¬ isEquiv e`, hat not choosable; negative controls rejected.
+* HoTT Book Thm 3.2.2 `¬ ((A : U0) → ¬¬A → A)` checks.
+
+Cost notes: the cubical `isoToIsEquiv` over `Fib` (a Σ with a path component) checks
+but takes ≈ 270–290 s, so the main development avoids it; `cheddarBW` checks in ≈ 40 s;
+the general `noInvariant` term (over all `c : Fib cheddar`) is defined but not run
+(several minutes); the suite checks the canonical-point form `qPt` instead. A negative
+control comparing `refl` against `cheddarPath` was dropped because building its error
+message quotes a very large Glue normal form.
+
+`Check.guard` now takes its message as a `Thunk String`, so error strings (which quote
+endpoints) are built only on failure. This changes no accept/reject decision.
+
 ## Changelog note
 
 `evalGlueTy`, `evalGlue` and `evalUnglue` now reduce an empty system (`Glue A [] ≡ A`, `glue [] a ≡ a`,
