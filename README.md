@@ -11,9 +11,9 @@ lake exe tests                  # the §2.4 verification matrix (≈6 s); log in
 lake env lean Axioms.lean       # #print axioms for the kernel entry points; log in axioms_output.txt
 ```
 
-Status: **78/78 checks pass** (`test_output.txt`): the six §2.4 tests, the Layer 4 definitions, the negative
-tests, and structural tests for the transp/hcomp/Glue rules (including Glue transport where the face at
-`i = 1` is not ⊤).
+Status: **126/126 checks pass** (`test_output.txt`): the six §2.4 tests, the Layer 4 definitions, the negative
+tests, structural tests for the transp/hcomp/Glue rules (including Glue transport where the face at
+`i = 1` is not ⊤), and 48 Layer 5 tests for Shulman's idempotents paper (below).
 
 ## Layout
 
@@ -26,6 +26,7 @@ tests, and structural tests for the transp/hcomp/Glue rules (including Glue tran
 | `Cubical/Readback.lean` | `conv` (type-directed η, splits over the context face), `quote`, printer |
 | `Cubical/Check.lean` | bidirectional `check` / `infer` |
 | `Cubical/Layer4.lean` | Path … `ua`, `idEquiv`, `isoToIsEquiv`, `notEquiv`, `hProp`, `subtypePath`, `propExt` |
+| `Cubical/Shulman.lean` | Layer 5: Hedberg (`isSet Bool`, `isSet (Bool × Bool)`), Shulman's Thm 3.7 as a closed generic term, Example 4.1 |
 | `Kernel2.lean` | entry point (imports everything, documents the layout) |
 | `Tests.lean` | the §2.4 matrix plus negative and structural tests |
 | `Axioms.lean` | `#print axioms` for `check`, `infer`, `conv`, `quote`, `eval`, `act`, … |
@@ -34,6 +35,27 @@ tests, and structural tests for the transp/hcomp/Glue rules (including Glue tran
 
 The unmodified §2.2 types do not compile (`DimSubst` precedes `Dim`, and one-line `structure … where a; b; c`
 fields do not parse), so they are not included; `Kernel2_v0_types.lean` is the minimal fix of them.
+
+## Layer 5: Shulman, "Idempotents in intensional type theory" (arXiv:1507.03634)
+
+Tests in `Tests.lean` (section "Layer 5") and definitions in `Cubical/Shulman.lean`:
+
+* **Thm 3.7** as one closed term `thm37_tm : (X : U0) → isSet X → (f : X → X) → (f (f x) = f x) → Splitting f`,
+  where a splitting is `Σ (A : U0) (s : A → X) (r : X → A) (H : r (s a) = a), s (r x) = f x`, with
+  `A = Σ x. f x = x`. Instance: `snap (w, b) = (w, tt)` on `Bool × Bool`, using `isSet (Bool × Bool)`,
+  proved in the kernel by Hedberg's argument (collapsible, constant endofunctions on paths; the absurd cases
+  by transport along a `Bool → U1` family). Checked: the idempotence witness, `H` and `K` for free arguments,
+  and on closed points `r (s a) ≡ a` for both canonical fixed points and `s (r x) ≡ snap x` for all four points.
+* **Example 4.1**: `f _ = Bool` on `U0` with `I _ = ua not`. The witness typechecks, `ap_f (I x)` normalizes to
+  `refl` while `I (f x) = ua not`, transport along them gives `tt` versus `ff`, the coherence `J` is accepted for
+  the witness `refl` and rejected for `ua not`, and `f` still splits through the contractible `Σ b. Path Bool tt b`.
+* Negative tests: a wrong `K`, a wrong `r`, a wrong `H`, a non-idempotent `f`, a wrong `isSet` argument, a wrong
+  Hedberg collapse, a wrong `J`, and a wrong splitting of `f`.
+* **Out of scope** (the kernel has no ℕ, no sums and no HITs): Lemma 5.2 / Thm 5.3 (sequential limit, needs ℕ),
+  Lemma 4.3 (`C ≃ C + C`), Thm 4.6 (`BAut(C)`, needs ℕ, sums and truncation), Cor 4.7 (a metatheorem). Not tested.
+  A kernel rejection of `J` is not a proof that `J` is uninhabited; that is Shulman's argument (and the Agda port's
+  `I-incoh-not-quasi`), and the tests only exhibit the transport that makes it work.
+* Thm 3.7 does not apply to Example 4.1: `U0` is not a set.
 
 ## Trust boundary
 
