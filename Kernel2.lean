@@ -5,7 +5,7 @@ import Cubical.Eval
 import Cubical.Readback
 import Cubical.Check
 import Cubical.Layer4
-import Cubical.Layer5
+import Cubical.Shulman
 /-!
 # Kernel2 — entry point of the CCHM cubical NbE kernel (Lean 4.35, no dependencies)
 
@@ -18,7 +18,7 @@ Layout (build with `lake build`, run the §2.4 tests with `lake exe tests`):
 * `Cubical/Readback.lean` Layer 2b: `conv` (type-directed η), `quote`, `Ctx`, printer.
 * `Cubical/Check.lean`    Layer 3: bidirectional `check`/`infer`.
 * `Cubical/Layer4.lean`   Layer 4: Path … propExt, idEquiv, isoToIsEquiv, notEquiv.
-* `Cubical/Layer5.lean`   Layer 5: dictionary-witnessed sections (WSec, BothWays, cheddar–Panama), Thm 3.2.2.
+* `Cubical/Shulman.lean`  Layer 5: Shulman's Thm 3.7 (via Hedberg `isSet Bool`) and Example 4.1; Nat/sum/HIT parts out of scope.
 * `Tests.lean`            §2.4 verification matrix + negative tests (`lake exe tests`).
 * `Axioms.lean`           `#print axioms` for the kernel entry points.
 * `Kernel2_v0_types.lean` the original §2.2 data types (kept for reference, not built).

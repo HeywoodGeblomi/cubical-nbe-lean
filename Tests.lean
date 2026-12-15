@@ -19,7 +19,6 @@ def report (r : IO.Ref Tally) (name : String) (ok : Bool) (detail : String := ""
   if ok then r.modify fun t => { t with pass := t.pass + 1 } else r.modify fun t => { t with fail := t.fail + 1 }
   IO.println s!"[{if ok then "PASS" else "FAIL"}] {name}"
   unless detail.isEmpty do IO.println s!"       {detail}"
-  (← IO.getStdout).flush
 
 def expectOk (r : IO.Ref Tally) (name : String) (x : TC Unit) : IO Unit :=
   match x with
@@ -34,11 +33,20 @@ def expectFail (r : IO.Ref Tally) (name : String) (x : TC Unit) (needle : String
     if needle.isEmpty || contains e needle then report r name true s!"rejected: {e.replace "\n" "\n       "}"
     else report r name false s!"rejected for the wrong reason: {e}"
 
+/-- Like `expectFail`, but the rejection message is cut to 240 characters (Layer 5 messages print whole terms). -/
+def expectFailT (r : IO.Ref Tally) (name : String) (x : TC Unit) (needle : String := "") : IO Unit :=
+  match x with
+  | .ok _ => report r name false "kernel ACCEPTED (expected rejection)"
+  | .error e =>
+    if needle.isEmpty || contains e needle then
+      report r name true s!"rejected: {(if e.length > 240 then (e.take 240).toString ++ " …" else e).replace "\n" "\n       "}"
+    else report r name false s!"rejected for the wrong reason: {e.take 240}"
+
 def closedCheck (tm ty : Bld) : TC Unit := checkTy emptyCtx tm.close ty.close
 
 def main : IO UInt32 := do
   let r ← IO.mkRef ({} : Tally)
-  let section_ := fun (s : String) => do IO.println s!"\n=== {s} ==="; (← IO.getStdout).flush
+  let section_ := fun (s : String) => IO.println s!"\n=== {s} ==="
 
   section_ "0. Interval / face algebra sanity"
   let i : Dim := .var 0
@@ -302,116 +310,98 @@ def main : IO UInt32 := do
   report r "[known limitation] transp along an hcompU line stays a stuck Neu.transp"
     (match stuck with | .neu (.transp _ _ _) => true | _ => false)
 
-  section_ "Layer 5: dictionary-witnessed sections (cheddar–Panama)"
-  -- 0. encodings
-  expectOk r "exfalso : ⊥ → (C : U0) → C   (⊥ := Path Bool tt ff)" (closedCheck exfalso_tm exfalso_ty)
-  expectOk r "Fib : (Sense → Spelling) → Spelling → U0" (closedCheck fibTy_tm fibTy_ty)
-  expectOk r "f = fst : Sense → Spelling" (do let _ ← infer emptyCtx lexF.close; pure ())
-  expectOk r "dictionary B : Spelling → Sense → Sense → U0" (do let _ ← infer emptyCtx dictB.close; pure ())
-  -- 1-2. generic type formers
-  expectOk r "WSec : (f : Sense → Spelling) (B : Spelling → Sense → Sense → U0) (w : Spelling) → U0"
-    (closedCheck wsec_tm wsec_ty)
-  expectOk r "BothWays : (f B w) → U0" (closedCheck bothWays_tm bothWays_ty)
-  expectOk r "BackedRetr : (f B w) → U0" (closedCheck backedRetr_tm backedRetr_ty)
-  expectOk r "bothWaysToEquiv : BothWays f B w → Equiv (Fib f w) (Fib f w)  (generic f, B, w)"
-    (closedCheck bothWaysToEquiv_tm bothWaysToEquiv_ty)
-  expectOk r "round trip σ (σ⁻¹ y) ≡ y from BothWays (generic)" (closedCheck bwSec_tm bwSec_ty)
-  expectOk r "derived round trip σ (τ y) ≡ y from BothWays (generic, one hcomp)" (closedCheck bwSecTau_tm bwSecTau_ty)
-  expectOk r "bothWaysToPath : BothWays f B w → Path U0 (Fib f w) (Fib f w)  (generic, via ua)"
-    (closedCheck bothWaysToPath_tm bothWaysToPath_ty)
-  expectOk r "global witnessed section : (w : Spelling) → WSec f B w  (toy dictionary)"
-    (closedCheck wsecAll_tm wsecAll_ty)
-  -- 3. cheddar
-  expectOk r "Fib cheddar ≃ Bool  (to = tag; hcomp-free contraction with connections)"
-    (do let _ ← infer emptyCtx (fibEquivBoolD cheddarW).close; pure ())
-  expectOk r "Fib cheddar ≃ Bool  (second proof: to/from + cubical isoToIsEquiv, s = refl, t = singleton contraction)"
-    (do let _ ← infer emptyCtx (fibEquivBoolM cheddarW).close; pure ())
-  expectOk r "L := ua (Fib cheddar ≃ Bool) : Path U0 (Fib cheddar) Bool"
-    (do let _ ← infer emptyCtx (fibPathBool cheddarW).close; pure ())
-  expectOk r "switch := transp (i. Equiv (L@~i) (L@~i)) ⊥ notEquiv : Equiv (Fib cheddar) (Fib cheddar)"
-    (do let _ ← infer emptyCtx cheddarSw.close; pure ())
-  let swOn := fun (x : Bld) => emptyCtx.eval (appB (fstB cheddarSw) x).close
-  let invOn := fun (x : Bld) => emptyCtx.eval (appB (invEqB cheddarSw) x).close
-  let fibCV0 := emptyCtx.eval fibC.close
-  report r "… it computes as the swap: cheese ↦ village, village ↦ cheese; inverse likewise (NbE)"
-    (conv emptyCtx fibCV0 (swOn cheesePt) (emptyCtx.eval villagePt.close) &&
-     conv emptyCtx fibCV0 (swOn villagePt) (emptyCtx.eval cheesePt.close) &&
-     conv emptyCtx fibCV0 (invOn cheesePt) (emptyCtx.eval villagePt.close) &&
-     conv emptyCtx fibCV0 (invOn villagePt) (emptyCtx.eval cheesePt.close))
-    s!"switch(cheese) = {emptyCtx.show (quote emptyCtx fibCV0 (swOn cheesePt))}"
-  expectOk r "τ (switch z) ≡ z on Fib cheddar, τ = from ∘ not ∘ to (cases + singleton contraction)"
-    (do let _ ← infer emptyCtx cheddarRet.close; pure ())
-  expectOk r "cheddar is backed both ways: BothWays f B cheddar (switch, τ, links for both, τ∘switch ~ id)"
-    (do let _ ← infer emptyCtx cheddarBW.close; pure ())
-  expectOk r "cheddarPath := ua switch : Path U0 (Fib cheddar) (Fib cheddar)"
-    (do let ty ← infer emptyCtx cheddarPath.close
-        guard (convTy emptyCtx ty (emptyCtx.eval (pathB (univB 0) fibC fibC).close)) "wrong type")
-  report r "… fst (bothWaysToEquiv cheddarBW) ≡ fst switch : Fib → Fib (definitional, NbE conversion)"
-    (conv emptyCtx (emptyCtx.eval (endoB lexF cheddarW).close)
-      (emptyCtx.eval (fstB (bothWaysToEquivM lexF cheddarW cheddarBW)).close) (emptyCtx.eval (fstB cheddarSw).close))
-  report r "… transport along bothWaysToPath cheddarBW sends cheese ↦ village (NbE)"
-    (conv emptyCtx (emptyCtx.eval fibC.close)
-      (emptyCtx.eval (transpB (fun i => pappB cheddarPathBW i) botF cheesePt).close) (emptyCtx.eval villagePt.close))
-  let fibCV := emptyCtx.eval fibC.close
-  let tCheese := emptyCtx.eval (transpC cheesePt).close
-  report r "transp (i. cheddarPath @ i) ⊥ cheddarCheese ≡ cheddarVillage (NbE)"
-    (conv emptyCtx fibCV tCheese (emptyCtx.eval villagePt.close))
-    s!"normal form: {emptyCtx.show (quote emptyCtx fibCV tCheese)}"
-  report r "transp (i. cheddarPath @ i) ⊥ cheddarVillage ≡ cheddarCheese (NbE)"
-    (conv emptyCtx fibCV (emptyCtx.eval (transpC villagePt).close) (emptyCtx.eval cheesePt.close))
-  report r "(control) transport along refl fixes cheddarCheese; cheese ≢ village"
-    (conv emptyCtx fibCV (emptyCtx.eval (transpB (fun _ => fibC) botF cheesePt).close) (emptyCtx.eval cheesePt.close) &&
-     !conv emptyCtx fibCV tCheese (emptyCtx.eval cheesePt.close))
-  expectOk r "theorem: cheddarPath ≢ refl  (¬ Path (Path U0 Fib Fib) cheddarPath refl)"
-    (closedCheck cheddarPathNotRefl_tm cheddarPathNotRefl_ty)
-  expectOk r "WSec cheddar: choose cheese (backed by village→cheese) and choose village (cheese→village)"
-    (do closedCheck cheddarWSecCheese (wsecB lexF dictB cheddarW)
-        closedCheck cheddarWSecVillage (wsecB lexF dictB cheddarW))
-  -- 4. panama
-  expectOk r "panama: backed retraction e = const country (hat→country link, country stays), e∘e ≡ e"
-    (do let _ ← infer emptyCtx panamaRetr.close; pure ())
-  expectOk r "WSec panama: choose country (backed by hat→country)"
-    (closedCheck panamaWSec (wsecB lexF dictB panamaW))
-  expectOk r "theorem: no linked switch on Fib panama  ((σ : Fib→Fib) → ¬ Linked σ)"
-    (closedCheck noLinkedP_tm noLinkedP_ty)
-  expectOk r "theorem: ¬ BothWays f B panama" (closedCheck noBothWaysP_tm noBothWaysP_ty)
-  expectOk r "(control) the bare swap on Fib panama IS an equivalence (Fib panama ≃ Bool as well)"
-    (do let _ ← infer emptyCtx panamaSw.close; pure ())
-  expectFail r "(neg) BothWays panama from that bare swap: the country→hat link is ⊥, so it is rejected"
-    (do let _ ← infer emptyCtx (appB (lamB fun e => annB (pairB e (pairB swP (pairB
-          (linkedByCases dictB panamaW (fstB e) starB starB) (pairB
-          (linkedByCases dictB panamaW swP starB starB) (lamB fun z => plamB fun _ => z)))))
-        (bothWaysB lexF dictB panamaW)) panamaSw).close; pure ()) "endpoint"
-  expectOk r "theorem: hat is not choosable: ¬ Σ (z0 : Fib panama), B panama z0 hat"
-    (closedCheck hatUnbacked_tm hatUnbacked_ty)
-  expectOk r "theorem: the retraction is not an equivalence: ¬ isEquiv e"
-    (closedCheck ePNotEquiv_tm ePNotEquiv_ty)
-  expectFail r "(neg) isoToIsEquiv e e refl refl : isEquiv e (built from the one-way link only) is rejected"
-    (closedCheck (isoToIsEquivM fibP fibP eP eP
-        (annB (lamB fun z => plamB fun _ => z) (piB fibP fun z => pathB fibP (appB eP (appB eP z)) z))
-        (annB (lamB fun z => plamB fun _ => z) (piB fibP fun z => pathB fibP (appB eP (appB eP z)) z)))
-      (isEquivB fibP fibP eP)) "endpoint"
-  expectFail r "(neg) Linked (swap) for panama: the country→hat case has no link (⊥), <_> tt rejected"
-    (closedCheck (lamB fun z => boolElimB (fun c => panamaTable c (appB notB c)) starB starB (sndB (fstB z)))
-      (linkedB lexF dictB panamaW swP)) "endpoint"
-  expectFail r "(neg) Linked id for panama (no self-links in B) is rejected"
-    (closedCheck (lamB fun z => boolElimB (fun c => panamaTable c c) starB starB (sndB (fstB z)))
-      (linkedB lexF dictB panamaW (lamB fun z => z))) "endpoint"
-  expectFail r "(neg) WSec panama choosing hat (from country) is rejected"
-    (closedCheck (pairB hatPt (pairB countryPt starB)) (wsecB lexF dictB panamaW)) "endpoint"
-  -- 5. symmetry
-  expectFail r "(neg) swap-invariant section (cheese, refl) : Σ c, Path (transp cheddarPath c) c is rejected"
-    (closedCheck (pairB cheesePt (plamB fun _ => cheesePt)) invTy) "endpoint"
-  expectFail r "(neg) swap-invariant section (village, refl) is rejected"
-    (closedCheck (pairB villagePt (plamB fun _ => villagePt)) invTy) "endpoint"
-  expectOk r "theorem: no canonical point is swap-invariant: (b : Bool) → ¬ Path Fib (transp (from b)) (from b)"
-    (do let _ ← infer emptyCtx qPt.close; pure ())
-  -- 6. HoTT Book Thm 3.2.2
-  expectOk r "theorem (HoTT Book 3.2.2): ¬ ((A : U0) → ¬¬A → A)" (closedCheck thm322_tm thm322_ty)
-  expectFail r "(neg) the same proof with not replaced by id (ua idEquiv) is rejected"
-    (closedCheck (lamB fun F => appB (boolElimB (fun b => negB (pathB boolB b b)) (lamB fun p => p) (lamB fun p => p)
-        (app2 F boolB (lamB fun h => appB h ttB))) (plamB fun _ => app2 F boolB (lamB fun h => appB h ttB)))
-      thm322_ty)
+  section_ "Layer 5: Shulman, Idempotents in intensional type theory (arXiv:1507.03634)"
+  IO.println "[scope] OUT OF SCOPE for this kernel (Table A of shulman-agda: needs ℕ, ⊎ or HITs; none exist here): Lemma 5.2 / Thm 5.3 (sequential limit, ℕ), Lemma 4.3 (C ≃ C + C), Thm 4.6 (BAut(C): ℕ, ⊎, ‖·‖₁), Cor 4.7 (a metatheorem). Not tested, not claimed."
+
+  -- isSet Bool (Hedberg) and isSet (Bool × Bool)
+  expectOk r "absurd: p : Path Bool tt ff gives every A : U0 (transport along a Bool → U1 family)"
+    (closedCheck (lamB fun p => lamB fun A => absurdM p A) (piB (pathB boolB ttB ffB) fun _ => piB (univB 0) fun A => A))
+  expectOk r "Hedberg: (X : U0) → collapsible c → constant c → isSet X" (closedCheck hedberg_tm hedberg_ty)
+  expectOk r "collapsible endofunctions on paths of Bool (cBool, boolElim; absurd on tt ≠ ff)" (closedCheck cBoolM cBoolTy)
+  expectOk r "cBool is constant (4 boolElim cases)" (closedCheck constBoolM constBoolTy)
+  expectOk r "isSet Bool" (closedCheck isSetBoolM isSetBool_ty)
+  expectOk r "isSet (Bool × Bool)" (closedCheck isSetSenseM isSetSense_ty)
+  expectFailT r "(neg) Hedberg with c := identity on paths and constancy := <_> p is rejected"
+    (closedCheck (lamB fun _X => lamB fun _x => lamB fun _y => lamB fun p => lamB fun _q => plamB fun _ => p)
+      (piB (univB 0) fun X => piB X fun x => piB X fun y => piB (pathB X x y) fun p => piB (pathB X x y) fun q =>
+        pathB (pathB X x y) p q)) "endpoint @1"
+  expectFailT r "(neg) isSet (Bool × Bool) proof checked as isSet Bool is rejected"
+    (closedCheck isSetSenseM isSetBool_ty)
+
+  -- Thm 3.7, generic and on Bool × Bool
+  section_ "Thm 3.7: an idempotent on a set splits through Σ x. f x = x (instance: snap on Bool × Bool)"
+  expectOk r "thm37 : (X : U0) → isSet X → (f : X → X) → (f (f x) = f x) → Splitting f" (closedCheck thm37_tm thm37_ty)
+  expectOk r "snap (w, b) = (w, tt) : Bool × Bool → Bool × Bool" (closedCheck snapM snapTy)
+  expectOk r "idempotence witness: snapIdem : (x : Bool × Bool) → Path (snap (snap x)) (snap x)"
+    (closedCheck snapIdemM (preIdemB senseB snapM))
+  expectOk r "splitting: thm37 (Bool × Bool) isSet snap snapIdem : Splitting snap"
+    (closedCheck snapSplitM (splittingB senseB snapM))
+  let sp := snapSplitM
+  let Afix := fixB senseB snapM
+  expectOk r "H : (a : Fix snap) → Path Fix (r (s a)) a   (r ∘ s ∼ id, propositional, free a)"
+    (closedCheck (senseH sp) (piB Afix fun a => pathB Afix (appB (senseRet sp) (appB (senseSec sp) a)) a))
+  expectOk r "K : (x : Bool × Bool) → Path (s (r x)) (snap x)   (s ∘ r ∼ f)"
+    (closedCheck (senseK sp) (piB senseB fun x => pathB senseB (appB (senseSec sp) (appB (senseRet sp) x)) (appB snapM x)))
+  let fixTy := emptyCtx.eval Afix.close
+  let senseTy := emptyCtx.eval senseB.close
+  let ev := fun (b : Bld) => emptyCtx.ev b
+  for (w, wn) in [(ttB, "tt"), (ffB, "ff")] do
+    expectOk r s!"canonical fixed point (({wn},tt), <_> ({wn},tt)) : Fix snap" (closedCheck (canonFix w) Afix)
+    let rs := ev (appB (senseRet sp) (appB (senseSec sp) (canonFix w)))
+    report r s!"r (s a) normalizes to a (definitionally) for a = (({wn},tt), refl)"
+      (conv emptyCtx fixTy rs (ev (canonFix w))) s!"normal form: {emptyCtx.show (quote emptyCtx fixTy rs)}"
+    expectOk r s!"H a : Path Fix (r (s a)) a typechecks at a = (({wn},tt), refl)"
+      (closedCheck (appB (senseH sp) (canonFix w)) (pathB Afix (appB (senseRet sp) (appB (senseSec sp) (canonFix w))) (canonFix w)))
+  for (a, an, b, bn) in [(ttB, "tt", ttB, "tt"), (ttB, "tt", ffB, "ff"), (ffB, "ff", ttB, "tt"), (ffB, "ff", ffB, "ff")] do
+    let x := pairB a b
+    let sr := ev (appB (senseSec sp) (appB (senseRet sp) x))
+    report r s!"s (r ({an},{bn})) ≡ snap ({an},{bn}) (closed, normalizing)" (conv emptyCtx senseTy sr (ev (appB snapM x)))
+      s!"normal form: {emptyCtx.show (quote emptyCtx senseTy sr)}"
+    let rx := ev (appB (senseRet sp) x)
+    report r s!"r ({an},{bn}) ≡ canonical fixed point over {an}" (conv emptyCtx fixTy rx (ev (canonFix a)))
+    report r s!"snap is idempotent on ({an},{bn}): snap (snap x) ≡ snap x" (conv emptyCtx senseTy (ev (appB snapM (appB snapM x))) (ev (appB snapM x)))
+  -- negative tests: wrong splittings and wrong idempotence data
+  let mkSplit := fun (ret H K : Bld) =>
+    annB (pairB Afix (pairB (senseSec sp) (pairB ret (pairB H K)))) (splittingB senseB snapM)
+  let goodRet := lamB fun x => pairB (appB snapM x) (appB snapIdemM x)
+  expectFailT r "(neg) wrong K: claims s (r x) = x (the retraction would return the point, snap is not the identity)"
+    (closedCheck (mkSplit goodRet (senseH sp) (lamB fun x => reflB x)) (splittingB senseB snapM)) "endpoint"
+  expectFailT r "(neg) wrong r: constant retraction r x = ((tt,tt), refl) with K := <_> snap x is rejected (H of the good splitting does not fit it)"
+    (closedCheck (mkSplit (lamB fun _ => canonFix ttB) (senseH sp) (lamB fun x => reflB (appB snapM x))) (splittingB senseB snapM)) "type mismatch"
+  expectFailT r "(neg) wrong H: H a := <_> a (r ∘ s ∼ id holds only propositionally, not definitionally)"
+    (closedCheck (mkSplit goodRet (lamB fun a => reflB a) (senseK sp)) (splittingB senseB snapM)) "endpoint"
+  let flipM := flip annB snapTy <| lamB fun x => pairB (appB notB (fstB x)) (sndB x)
+  expectFailT r "(neg) f = flip first bit is not idempotent: I x := <_> flip x is rejected"
+    (closedCheck (lamB fun x => plamB fun _ => appB flipM x) (preIdemB senseB flipM)) "endpoint"
+  expectFailT r "(neg) thm37 applied to isSet Bool instead of isSet (Bool × Bool) is rejected"
+    (closedCheck (app4 thm37_tm senseB isSetBoolM snapM snapIdemM) (splittingB senseB snapM)) "mismatch"
+
+  -- Example 4.1: f _ = Bool on U0, I _ = ua not
+  section_ "Example 4.1: f x = Bool on U0 with I x = ua not (no coherence J), yet f splits"
+  expectOk r "f := λ_. Bool : U0 → U0" (closedCheck constBoolFn constBoolFnTy)
+  expectOk r "I x := ua not : Path U0 (f (f x)) (f x)   (pre-idempotence witness)" (closedCheck ex41IncohM (preIdemB u0B constBoolFn))
+  expectOk r "I' x := refl : the coherent pre-idempotence witness" (closedCheck ex41CohM (preIdemB u0B constBoolFn))
+  let (Γx, x0) := emptyCtx.bindB (univB 0)
+  let pathTy := Γx.ev (pathB u0B boolB boolB)
+  let congI := Γx.ev (congB constBoolFn (appB ex41IncohM x0))
+  report r "ap_f (I x) ≡ refl (cong of the constant f collapses the path)" (conv Γx pathTy congI (Γx.ev (reflB boolB)))
+  report r "(neg) I (f x) = ua not is not ≡ refl, so ap_f (I x) ≢ I (f x) definitionally"
+    (!conv Γx pathTy congI (Γx.ev (appB ex41IncohM (appB constBoolFn x0))))
+  let trWith := fun (P : Bld) => emptyCtx.ev (transpB (fun i => pappB P i) botF ttB)
+  report r "transport along ap_f (I x) = refl fixes tt" (conv emptyCtx .bool (trWith (reflB boolB)) .tt)
+  report r "transport along I (f x) = ua not sends tt to ff (so a J : ap_f (I x) = I (f x) would give tt = ff)"
+    (conv emptyCtx .bool (trWith uaNotB) .ff)
+  expectOk r "J for the coherent witness: (x : U0) → Path (ap_f (I' x)) (I' (f x)) := λ_. <_><_> Bool"
+    (closedCheck (lamB fun _ => reflB (reflB boolB)) (coherenceB u0B constBoolFn ex41CohM))
+  expectFailT r "(neg) the same J for I x = ua not is rejected (ap_f (I x) = refl ≠ ua not)"
+    (closedCheck (lamB fun _ => reflB (reflB boolB)) (coherenceB u0B constBoolFn ex41IncohM)) "endpoint @1"
+  expectOk r "f still splits, through the contractible Σ b. Path Bool tt b: s _ = Bool, r _ = (tt, refl)"
+    (closedCheck ex41SplitM (splittingB u0B constBoolFn))
+  expectFailT r "(neg) wrong splitting of f: s _ := Σ b. Path Bool tt b with K := <_> Bool is rejected"
+    (closedCheck (annB (pairB unitB (pairB (lamB fun _ => unitB) (pairB (lamB fun _ => unitCenter)
+      (pairB (lamB fun a => plamB fun i => pairB (pappB (sndB a) i) (plamB fun j => pappB (sndB a) (minD i j)))
+        (lamB fun _ => reflB boolB))))) (splittingB u0B constBoolFn)) (splittingB u0B constBoolFn)) "endpoint"
+  IO.println "[scope] Thm 3.7 does not apply to Example 4.1: U0 is not a set (ua not is a non-trivial loop on Bool), which is why I has no J."
 
   let t ← r.get
   IO.println s!"\nSUMMARY: {t.pass} passed, {t.fail} failed"
