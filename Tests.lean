@@ -301,6 +301,85 @@ def main : IO UInt32 := do
   report r "[known limitation] transp along an hcompU line stays a stuck Neu.transp"
     (match stuck with | .neu (.transp _ _ _) => true | _ => false)
 
+  section_ "Regularity tests (φ = ⊤ is definitional in CCHM; φ = ⊥ has NO regularity, by design)"
+  let (ΓR, AR) := emptyCtx.bindB (univB 0)
+  let (ΓR, aR) := ΓR.bindB AR
+  let (ΓR, pbR) := ΓR.bindB (pathB boolB ttB ffB)
+  let AV := ΓR.ev AR
+  let isStuckTransp : Val → Bool := fun v => match v with | .neu (.transp _ _ _) => true | _ => false
+  -- (1) syntactically constant neutral line
+  let cLine := fun (_ : DB) => AR
+  expectOk r "[φ=⊤] transp (_. A) ⊤ a : A  (A a neutral type)"
+    (do let ty ← infer ΓR (ΓR.tm (transpB cLine topF aR)); guard (convTy ΓR ty AV) "wrong type")
+  report r "[φ=⊤] transp (_. A) ⊤ a ≡ a  (trivial-face rule, definitional)"
+    (conv ΓR AV (ΓR.ev (transpB cLine topF aR)) (ΓR.ev aR))
+  let vBot := ΓR.ev (transpB cLine botF aR)
+  expectOk r "[φ=⊥] transp (_. A) ⊥ a : A  type-checks"
+    (do let ty ← infer ΓR (ΓR.tm (transpB cLine botF aR)); guard (convTy ΓR ty AV) "wrong type")
+  report r "[no regularity, by design (CCHM)] transp (_. A) ⊥ a stays a stuck Neu.transp (EXPECTED, not a failure)"
+    (isStuckTransp vBot) s!"nf: {ΓR.show (quote ΓR AV vBot)}"
+  report r "[no regularity, by design (CCHM)] transp (_. A) ⊥ a is NOT ≡ a (EXPECTED)"
+    (!conv ΓR AV vBot (ΓR.ev aR))
+  -- (2) line constant only AFTER evaluation:  i ↦ (λ_. A) (p @ i),  p : Path Bool true false neutral
+  let kLine := fun (i : DB) =>
+    appB (annB (lamB fun _ => AR) (piB boolB fun _ => univB 0)) (pappB pbR i)
+  let (ΓRi, iR) := ΓR.bindDB
+  report r "(setup) the line is NOT syntactically constant: its term mentions the dimension"
+    (contains (ΓRi.show (ΓRi.tm (kLine iR))) "@")
+    s!"line term: {ΓRi.show (ΓRi.tm (kLine iR))}"
+  report r "(setup) …but it EVALUATES to the constant line A (β-redex disappears in NbE)"
+    (convTy ΓRi (ΓRi.ev (kLine iR)) (ΓRi.ev AR))
+  expectOk r "[φ=⊤] transp (i. (λ_.A)(p@i)) ⊤ a : A  (constancy check passes after evaluation)"
+    (do let ty ← infer ΓR (ΓR.tm (transpB kLine topF aR)); guard (convTy ΓR ty AV) "wrong type")
+  report r "[φ=⊤] … ≡ a  (definitional)"
+    (conv ΓR AV (ΓR.ev (transpB kLine topF aR)) (ΓR.ev aR))
+  let vK := ΓR.ev (transpB kLine botF aR)
+  report r "[no regularity, by design (CCHM)] transp (i. (λ_.A)(p@i)) ⊥ a stays stuck (EXPECTED), not ≡ a"
+    (isStuckTransp vK && !conv ΓR AV vK (ΓR.ev aR)) s!"nf: {ΓR.show (quote ΓR AV vK)}"
+  report r "… and it is conv to the stuck transp along the syntactically constant line (same evaluated line)"
+    (conv ΓR AV vK vBot)
+  -- (3) Π line, constant neutral codomain: structural rule fires, NOT regularity
+  let (ΓP, fR) := ΓR.bindB (piB AR fun _ => AR)
+  let piLine := fun (_ : DB) => piB AR fun _ => AR
+  let piTy := ΓP.ev (piB AR fun _ => AR)
+  report r "[φ=⊤] transp (_. A → A) ⊤ f ≡ f"
+    (conv ΓP piTy (ΓP.ev (transpB piLine topF fR)) (ΓP.ev fR))
+  let vPi := ΓP.ev (transpB piLine botF fR)
+  report r "[no regularity, by design (CCHM)] transp (_. A → A) ⊥ f reduces structurally (λx. transp A ⊥ (f (transp A ⊥ x))), not ≡ f"
+    (match vPi with | .lam .. => true | _ => false)
+    s!"nf: {ΓP.show (quote ΓP piTy vPi)}\n       conv to f: {conv ΓP piTy vPi (ΓP.ev fR)}"
+  -- (4) Glue line whose face is ⊥ for all i after substitution (README edge case).
+  --     line i ↦ Glue A [(j=0) ↦ (T, e)], A T e neutral, j free; j ↦ 1 collapses the line to A.
+  let (ΓG, TG) := ΓR.bindB (univB 0)
+  let (ΓG, eG) := ΓG.bindB (equivB TG AR)
+  let (ΓG, tG) := ΓG.bindB TG
+  let ΓG0 := ΓG
+  let jG := ΓG.dlvl
+  let (ΓG, jD) := ΓG.bindDB
+  let gl : Bld := glueTyB AR [(eq0F jD, TG, eG)]
+  let lineG := fun (_ : DB) => gl
+  let a0G : Bld := glueB [(eq0F jD, tG)] (appB (fstB eG) tG)
+  expectOk r "(setup) a0 = glue [(j=0) ↦ t] (e.1 t) : Glue A [(j=0) ↦ (T,e)]"
+    (check ΓG (ΓG.tm a0G) (ΓG.ev gl))
+  expectOk r "[φ=⊤] transp (_. Glue A [(j=0) ↦ (T,e)]) ⊤ a0 type-checks and ≡ a0"
+    (do let ty ← infer ΓG (ΓG.tm (transpB lineG topF a0G))
+        guard (convTy ΓG ty (ΓG.ev gl)) "wrong type"
+        guard (conv ΓG (ΓG.ev gl) (ΓG.ev (transpB lineG topF a0G)) (ΓG.ev a0G)) "not ≡ a0")
+  let vG := ΓG.ev (transpB lineG botF a0G)
+  expectOk r "[φ=⊥] transp (_. Glue A [(j=0) ↦ (T,e)]) ⊥ a0 type-checks"
+    (do let ty ← infer ΓG (ΓG.tm (transpB lineG botF a0G)); guard (convTy ΓG ty (ΓG.ev gl)) "wrong type")
+  report r "[no regularity, by design (CCHM)] transp along the constant Glue line (j free) ⊥ a0 is not collapsed to a0"
+    (!conv ΓG (ΓG.ev gl) vG (ΓG.ev a0G)) s!"value: {ΓG.show (quote ΓG (ΓG.ev gl) vG)}"
+  -- substitute j ↦ 1 : the line is Glue A [] ≡ A, φ(1/i) = ⊥ for all i
+  let sub1 := act [(jG, .d1)] vG
+  let direct1 := ΓG0.ev (transpB (fun _ => AR) botF (appB (fstB eG) tG))
+  let wrapped := ΓG0.ev (hcompB AR [] (hcompB AR [] (transpB (fun _ => AR) botF (appB (fstB eG) tG))))
+  report r "[known limitation, no empty-hcomp rule] (j↦1): transport-then-substitute ≢ substitute-then-transport (EXPECTED)"
+    (!conv ΓG0 AV sub1 direct1)
+    s!"transport-then-subst nf: {ΓG0.show (quote ΓG0 AV sub1)}\n       subst-then-transport nf: {ΓG0.show (quote ΓG0 AV direct1)}"
+  report r "[known limitation] … and the discrepancy is exactly two empty hcomps: sub1 ≡ hcomp A [] (hcomp A [] direct1)"
+    (conv ΓG0 AV sub1 wrapped)
+
   let t ← r.get
   IO.println s!"\nSUMMARY: {t.pass} passed, {t.fail} failed"
   return (if t.fail == 0 then 0 else 1)

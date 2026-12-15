@@ -11,7 +11,7 @@ lake exe tests                  # the §2.4 verification matrix (≈6 s); log in
 lake env lean Axioms.lean       # #print axioms for the kernel entry points; log in axioms_output.txt
 ```
 
-Status: **78/78 checks pass** (`test_output.txt`): the six §2.4 tests, the Layer 4 definitions, the negative
+Status: **97/97 checks pass** (78 before the regularity section) (`test_output.txt`): the six §2.4 tests, the Layer 4 definitions, the negative
 tests, and structural tests for the transp/hcomp/Glue rules (including Glue transport where the face at
 `i = 1` is not ⊤).
 
@@ -58,6 +58,21 @@ There is **no rule `hcomp A [] u ↦ u`**, on purpose. It does not hold uniforml
 introduces an `(i = 0)` wall even when the outer system is empty, and reducing empty `hcomp` universally
 breaks coherence with Σ and with Glue. This is why Test 6's normal form (`transp (i. fst (propExt f g @ i)) ⊥ p`)
 keeps two empty hcomp nodes: `hcomp Q.1 [] (hcomp Q.1 [] (transp (_. Q.1) ⊥ (f p)))`.
+
+### Regularity: what the kernel does (tests in `Tests.lean`, section "Regularity tests")
+
+* **φ = ⊤: definitional** (`evalTransp` returns `a0` when the face is ⊤). Checked on a syntactically constant
+  neutral line `transp (_. A) ⊤ a ≡ a`, on a line constant only *after evaluation*
+  `i ↦ (λ_. A) (p @ i)` (the β-redex vanishes in NbE, so the constancy check passes), on a Π line, and on a Glue line.
+* **φ = ⊥: no regularity, by design (CCHM).** On a constant neutral line `transp (_. A) ⊥ a` stays a stuck
+  `Neu.transp` and is *not* conv to `a`; the same stuck neutral is reached from the non-syntactically-constant line.
+  On a constant Π line the structural rule fires (`λx. transp A ⊥ (f (transp A ⊥ x))`), again not conv to `f`.
+  These are recorded as expected-behaviour tests (marked `[no regularity, by design (CCHM)]`), not failures.
+  (Lines whose *evaluated* form is `U` or `Bool` do reduce to `a0`; that is a computation rule, not regularity.)
+* **Glue line whose face becomes ⊥ for all i under substitution** (`i ↦ Glue A [(j=0) ↦ (T,e)]`, `j ↦ 1`):
+  transport-then-substitute gives `hcomp A [] (hcomp A [] (transp (_. A) ⊥ (e.1 t)))`; substitute-then-transport
+  gives `transp (_. A) ⊥ (e.1 t)`. They are **not** conv, and differ exactly by two empty `hcomp`s
+  (consequence of the missing empty-hcomp rule above); both facts are tested as `[known limitation]`.
 
 ### Known limits
 
