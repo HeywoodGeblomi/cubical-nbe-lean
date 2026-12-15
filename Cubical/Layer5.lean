@@ -1,4 +1,5 @@
 import Cubical.Layer4
+import Cubical.Shulman
 /-!
 # Layer 5: dictionary-witnessed sections (cheddar–Panama), checked by the kernel
 
@@ -49,7 +50,7 @@ cheese→village and village→cheese; panama has hat→country only; no other l
 namespace Cubical
 
 /-! ## ⊤, ⊥, ¬, ex falso, symmetry -/
-def unitB : Bld := pathB boolB ttB ttB
+def topB : Bld := pathB boolB ttB ttB
 def starB : Bld := plamB fun _ => ttB
 def emptyB : Bld := pathB boolB ttB ffB
 def negB (A : Bld) : Bld := piB A fun _ => emptyB
@@ -57,13 +58,11 @@ def dnB (A : Bld) : Bld := negB (negB A)
 def symB (p : Bld) : Bld := plamB fun i => pappB p (revD i)
 def bIf (c t e : Bld) : Bld := boolElimB (fun _ => univB 0) t e c
 /-- `exfalso e C : C` for `e : ⊥`, `C : U0`. -/
-def exfalsoM (e C : Bld) : Bld := transpB (fun i => bIf (pappB e i) unitB C) botF starB
+def exfalsoM (e C : Bld) : Bld := transpB (fun i => bIf (pappB e i) topB C) botF starB
 def exfalso_ty : Bld := piB emptyB fun _ => piB (univB 0) fun C => C
 def exfalso_tm : Bld := lamB fun e => lamB fun C => exfalsoM e C
-def app3 (f a b c : Bld) : Bld := appB (app2 f a b) c
 
 /-! ## The toy lexicon -/
-def senseB : Bld := sigmaB boolB fun _ => boolB
 def spellB : Bld := boolB
 def cheddarW : Bld := ttB
 def panamaW : Bld := ffB
@@ -86,8 +85,8 @@ def hatPt : Bld := ptB hatS panamaW
 def countryPt : Bld := ptB countryS panamaW
 
 /-- Dictionary tables on sense tags (`c` = source tag, `c'` = target tag). -/
-def cheddarTable (c c' : Bld) : Bld := bIf c (bIf c' emptyB unitB) (bIf c' unitB emptyB)
-def panamaTable (c c' : Bld) : Bld := bIf c (bIf c' emptyB unitB) emptyB
+def cheddarTable (c c' : Bld) : Bld := bIf c (bIf c' emptyB topB) (bIf c' topB emptyB)
+def panamaTable (c c' : Bld) : Bld := bIf c (bIf c' emptyB topB) emptyB
 def dictTy : Bld := piB spellB fun _ => piB senseB fun _ => piB senseB fun _ => univB 0
 def dictB : Bld := annB (lamB fun w => lamB fun s => lamB fun s' =>
   bIf w (cheddarTable (sndB s) (sndB s')) (panamaTable (sndB s) (sndB s'))) dictTy
@@ -301,7 +300,6 @@ def swP : Bld := swW panamaW
 def panamaSw : Bld := swEquivT panamaW
 
 /-! ## Item 6: HoTT Book Thm 3.2.2, ¬(∀ A : U0, ¬¬A → A) -/
-def uaNotB : Bld := uaM 0 boolB boolB notEquivB
 def lemTy : Bld := piB (univB 0) fun A => piB (dnB A) fun _ => A
 def transpN (b : Bld) : Bld := transpB (fun i => pappB uaNotB i) botF b
 /-- `<i> glue [(i=0) ↦ tt, (i=1) ↦ ff] ff : PathP (i. ua not @ i) tt ff`. -/

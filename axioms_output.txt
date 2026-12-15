@@ -12,3 +12,17 @@
 'Cubical.Dim.eqv' depends on axioms: [propext]
 'Cubical.forallDim' does not depend on any axioms
 'Cubical.forallDimCNF' does not depend on any axioms
+'Cubical.wsec_tm' does not depend on any axioms
+'Cubical.bothWaysB' does not depend on any axioms
+'Cubical.bothWaysToPath_tm' does not depend on any axioms
+'Cubical.bwSecTau_tm' does not depend on any axioms
+'Cubical.cheddarSw' does not depend on any axioms
+'Cubical.cheddarBW' does not depend on any axioms
+'Cubical.cheddarPath' does not depend on any axioms
+'Cubical.cheddarPathNotRefl_tm' does not depend on any axioms
+'Cubical.panamaRetr' does not depend on any axioms
+'Cubical.noBothWaysP_tm' does not depend on any axioms
+'Cubical.ePNotEquiv_tm' does not depend on any axioms
+'Cubical.noInvariant_tm' does not depend on any axioms
+'Cubical.thm322_tm' does not depend on any axioms
+'Cubical.guard' does not depend on any axioms

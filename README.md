@@ -11,9 +11,10 @@ lake exe tests                  # the §2.4 verification matrix (≈6 s); log in
 lake env lean Axioms.lean       # #print axioms for the kernel entry points; log in axioms_output.txt
 ```
 
-Status: **126/126 checks pass** (`test_output.txt`): the six §2.4 tests, the Layer 4 definitions, the negative
+Status: **170/170 checks pass** (`test_output.txt`): the six §2.4 tests, the Layer 4 definitions, the negative
 tests, structural tests for the transp/hcomp/Glue rules (including Glue transport where the face at
-`i = 1` is not ⊤), and 48 Layer 5 tests for Shulman's idempotents paper (below).
+`i = 1` is not ⊤), 48 Layer 5a tests for Shulman's idempotents paper and 44 Layer 5b tests for the
+dictionary-witnessed sections (both below).
 
 ## Layout
 
@@ -26,7 +27,8 @@ tests, structural tests for the transp/hcomp/Glue rules (including Glue transpor
 | `Cubical/Readback.lean` | `conv` (type-directed η, splits over the context face), `quote`, printer |
 | `Cubical/Check.lean` | bidirectional `check` / `infer` |
 | `Cubical/Layer4.lean` | Path … `ua`, `idEquiv`, `isoToIsEquiv`, `notEquiv`, `hProp`, `subtypePath`, `propExt` |
-| `Cubical/Shulman.lean` | Layer 5: Hedberg (`isSet Bool`, `isSet (Bool × Bool)`), Shulman's Thm 3.7 as a closed generic term, Example 4.1 |
+| `Cubical/Shulman.lean` | Layer 5a: Hedberg (`isSet Bool`, `isSet (Bool × Bool)`), Shulman's Thm 3.7 as a closed generic term, Example 4.1 |
+| `Cubical/Layer5.lean` | Layer 5b: dictionary-witnessed sections (`WSec`, `BothWays`, cheddar–Panama), HoTT Book Thm 3.2.2; imports `Cubical.Shulman` for the shared builders `app3`, `senseB`, `uaNotB` |
 | `Kernel2.lean` | entry point (imports everything, documents the layout) |
 | `Tests.lean` | the §2.4 matrix plus negative and structural tests |
 | `Axioms.lean` | `#print axioms` for `check`, `infer`, `conv`, `quote`, `eval`, `act`, … |
@@ -36,9 +38,9 @@ tests, structural tests for the transp/hcomp/Glue rules (including Glue transpor
 The unmodified §2.2 types do not compile (`DimSubst` precedes `Dim`, and one-line `structure … where a; b; c`
 fields do not parse), so they are not included; `Kernel2_v0_types.lean` is the minimal fix of them.
 
-## Layer 5: Shulman, "Idempotents in intensional type theory" (arXiv:1507.03634)
+## Layer 5a: Shulman, "Idempotents in intensional type theory" (arXiv:1507.03634)
 
-Tests in `Tests.lean` (section "Layer 5") and definitions in `Cubical/Shulman.lean`:
+Tests in `Tests.lean` (sections "Layer 5: Shulman", "Thm 3.7", "Example 4.1") and definitions in `Cubical/Shulman.lean`:
 
 * **Thm 3.7** as one closed term `thm37_tm : (X : U0) → isSet X → (f : X → X) → (f (f x) = f x) → Splitting f`,
   where a splitting is `Σ (A : U0) (s : A → X) (r : X → A) (H : r (s a) = a), s (r x) = f x`, with
@@ -105,9 +107,12 @@ keeps two empty hcomp nodes: `hcomp Q.1 [] (hcomp Q.1 [] (transp (_. Q.1) ⊥ (f
 6. **`Bool`** is a primitive type (needed for the `notEquiv` / `ua not` tests), and systems are split per DNF conjunct.
 7. An extra Glue check that overlapping faces agree.
 
-## Layer 5: dictionary-witnessed sections (branch `witnessed-section`)
+## Layer 5b: dictionary-witnessed sections
 
-`Cubical/Layer5.lean` adds definitions only (no new primitive):
+`Cubical/Layer5.lean` adds definitions only (no new primitive). It imports `Cubical.Shulman` for the builders both
+files need (`app3`, `senseB`, `uaNotB`); its `⊤` encoding is named `topB` (it was `unitB`) because
+`Cubical/Shulman.lean` already uses `unitB` for the contractible singleton `Σ b. Path Bool tt b`. Tests are the
+section "Layer 5: dictionary-witnessed sections (cheddar–Panama)" in `Tests.lean`.
 
 * Encodings: `⊤ := Path Bool tt tt`, `⊥ := Path Bool tt ff` (ex falso by transport along
   `i. if e@i then ⊤ else C`), `Sense := Bool × Bool` (spelling, sense tag),
