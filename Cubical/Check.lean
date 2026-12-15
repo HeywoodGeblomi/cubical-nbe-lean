@@ -19,7 +19,8 @@ namespace Cubical
 
 abbrev TC := Except String
 
-def guard (b : Bool) (msg : String) : TC Unit := if b then pure () else throw msg
+/-- The message is a `Thunk`, so it is only built (and endpoints only quoted) on failure. -/
+def guard (b : Bool) (msg : Thunk String) : TC Unit := if b then pure () else throw msg.get
 
 def checkDimScope (Γ : Ctx) (r : DimTm) : TC Unit :=
   guard (r.inScope Γ.denv.length) s!"dimension out of scope"
