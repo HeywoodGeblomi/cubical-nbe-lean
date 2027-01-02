@@ -1,0 +1,30 @@
+{
+  "upload_type": "software",
+  "title": "cubical-nbe-lean: a CCHM cubical type theory kernel with normalization by evaluation in Lean 4",
+  "description": "<p>A CCHM cubical type theory kernel with normalization by evaluation (NbE) and a bidirectional checker, written in Lean 4.35.0 with zero dependencies (no Mathlib, no Batteries). Layer 4 builds the Superset–Subset development on hProp (hProp ℓ : U (ℓ+1), Subset, Emb, subtypePath, propExt) on top of the kernel. Layer 5a covers Shulman's \"Idempotents in intensional type theory\" (arXiv:1507.03634): Hedberg, Thm 3.7 as one closed term, and Example 4.1. Layer 5b adds dictionary-witnessed sections (cheddar–Panama) and HoTT Book Thm 3.2.2.</p><p>The test suite passes 170/170 checks, of which 34 are negative tests: the §2.4 verification matrix, the Layer 4 definitions, structural tests for the transp/hcomp/Glue rules, 48 Layer 5a tests and 44 Layer 5b tests.</p><p>Trust boundary: this is an executable prototype, not a verified kernel. 46 functions are partial, which makes eval, act, conv, quote, check and infer opaque to Lean's kernel, so #print axioms certifies neither termination nor metatheoretic soundness. Of the 28 entry points in Axioms.lean, 27 depend on no axioms and Dim.eqv uses propext. There is no sorry, admit or native_decide. Termination (normalization), subject reduction and canonicity are not proved.</p><p>Version 0.1.1 is a packaging release. It adds the MIT license, a technical one-pager as a PDF and a 300 DPI PNG, and this metadata. The Lean sources are unchanged from v0.1.0. The v0.1.0 GitHub Release has no attached assets.</p>",
+  "creators": [
+    {
+      "name": "Geblomi, Heywood"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "Lean 4",
+    "cubical type theory",
+    "CCHM",
+    "normalization by evaluation",
+    "bidirectional type checking",
+    "univalence",
+    "Glue types",
+    "Shulman idempotents",
+    "formalization",
+    "axiom audit"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/HeywoodGeblomi/cubical-nbe-lean",
+      "relation": "isSupplementTo"
+    }
+  ],
+  "version": "v0.1.1"
+}
